@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Input Data Monev</title>
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar style */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .modal-body {
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div id="loading-overlay" class="fixed inset-0 bg-white bg-opacity-80 flex items-center justify-center z-50">
+        <div class="loader"></div>
+    </div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <!-- Header Aplikasi -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-700">Aplikasi Input Data Monev</h1>
+            <p class="text-gray-500 mt-2">Masukkan data monitoring dan evaluasi pada form di bawah ini.</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Kolom Form Input -->
+            <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-md self-start">
+                <form id="monev-form" class="space-y-4">
+                    <h2 class="text-xl font-semibold border-b pb-2 mb-4">Form Pendaftaran Peserta</h2>
+                    
+                    <div>
+                        <label for="namaDai" class="block text-sm font-medium text-gray-600 mb-1">Nama Da'i Peserta</label>
+                        <input type="text" id="namaDai" name="namaDai" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-150" placeholder="Contoh: Budi Santoso">
+                    </div>
+
+                    <div>
+                        <label for="tanggalMonev" class="block text-sm font-medium text-gray-600 mb-1">Tanggal Pendaftaran</label>
+                        <input type="date" id="tanggalMonev" name="tanggalMonev" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-150">
+                    </div>
+
+                    <div>
+                        <label for="namaUsaha" class="block text-sm font-medium text-gray-600 mb-1">Nama Usaha</label>
+                        <input type="text" id="namaUsaha" name="namaUsaha" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-150" placeholder="Contoh: Ternak Lele Berkah">
+                    </div>
+
+                    <div>
+                        <label for="jenisUsaha" class="block text-sm font-medium text-gray-600 mb-1">Jenis Usaha</label>
+                        <input type="text" id="jenisUsaha" name="jenisUsaha" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-150" placeholder="Contoh: Perikanan">
+                    </div>
+
+                    <div>
+                        <label for="namaPendamping" class="block text-sm font-medium text-gray-600 mb-1">Nama Pendamping/Coach</label>
+                        <input type="text" id="namaPendamping" name="namaPendamping" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-150" placeholder="Contoh: Ahmad Fauzi">
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 pt-4">
+                        <button type="submit" class="flex-1 inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                            Simpan Data
+                        </button>
+                        <button type="button" id="clear-button" class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition duration-150" title="Bersihkan Form">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Kolom Tabel Data -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-md">
+                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-2 mb-4">
+                    <h2 class="text-xl font-semibold mb-2 sm:mb-0">Data Tersimpan</h2>
+                    <div class="flex items-center space-x-2">
+                        <button id="export-word-template" class="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition duration-150">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9.5 15H12v0H9.5a2.5 2.5 0 0 1 0-5H12"></path></svg>
+                            Format Word
+                        </button>
+                         <button id="export-csv" class="inline-flex items-center px-3 py-1.5 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition duration-150">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Export CSV
+                        </button>
+                        <button id="clear-all-data" class="inline-flex items-center px-3 py-1.5 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition duration-150">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                            Hapus Semua
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Da'i</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tgl Daftar</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Usaha</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status Monev</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body" class="bg-white divide-y divide-gray-200">
+                             <tr id="no-data-row">
+                                <td colspan="6" class="px-4 py-4 text-center text-gray-500">Memuat data dari database...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notifikasi/Toast -->
+    <div id="toast" class="fixed top-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-md transition-transform transform translate-x-[120%] z-50">
+        <p id="toast-message">Data berhasil disimpan!</p>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus -->
+    <div id="delete-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden items-center justify-center z-50">
+        <div class="relative mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                 <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                    <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mt-2">Hapus Data?</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p class="text-sm text-gray-500">Apakah Anda yakin? Tindakan ini tidak dapat dibatalkan.</p>
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="confirm-delete-btn" class="px-4 py-2 bg-red-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">Ya, Hapus</button>
+                    <button id="cancel-delete-btn" class="px-4 py-2 bg-gray-200 text-gray-900 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 mt-2">Batal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Form Data Lanjutan (Monev) -->
+    <div id="monev-lanjutan-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 h-full w-full hidden items-center justify-center z-40">
+        <div class="relative mx-auto border w-full max-w-2xl shadow-lg rounded-md bg-white">
+            <form id="monev-lanjutan-form">
+                <div class="p-5">
+                    <h3 id="modal-title" class="text-lg leading-6 font-medium text-gray-900 text-center border-b pb-3">Tambah Tahap Monev</h3>
+                </div>
+                <div class="modal-body px-5 pb-5">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Nama Da'i Peserta</label>
+                            <p id="modal-nama-dai" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-gray-700"></p>
+                        </div>
+                         <div>
+                            <label for="modal-tanggal-monev" class="block text-sm font-medium text-gray-600 mb-1">Tanggal Tahap Monev</label>
+                            <input type="date" id="modal-tanggal-monev" name="modal-tanggal-monev" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-150">
+                        </div>
+                        <div>
+                            <label for="modal-tahap-monev" class="block text-sm font-medium text-gray-600 mb-1">Pilih Tahap Monev</label>
+                            <select id="modal-tahap-monev" name="modal-tahap-monev" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-150 bg-white">
+                                <!-- Options will be populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Baseline -->
+                    <div id="baseline-form-fields" class="hidden mt-6 pt-4 border-t space-y-4">
+                        <h4 class="text-md font-semibold text-gray-800">A.1 Perencanaan Wirausaha</h4>
+                        <div>
+                            <label for="statusUsaha" class="block text-sm font-medium text-gray-600 mb-1">1. Status Usaha Saat Ini</label>
+                            <select id="statusUsaha" name="statusUsaha" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"><option value="Belum Mulai">Belum Mulai</option><option value="Rintisan (< 1 tahun)">Rintisan (&lt; 1 tahun)</option><option value="Berkembang (> 1 tahun)">Berkembang (&gt; 1 tahun)</option></select>
+                        </div>
+                        <div>
+                            <label for="omzet" class="block text-sm font-medium text-gray-600 mb-1">2. Omzet Rata-Rata/Bulan (3 bulan terakhir)</label>
+                            <div class="relative"><span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span><input type="number" id="omzet" name="omzet" class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg" placeholder="5000000"></div>
+                        </div>
+                        <div>
+                            <label for="pelanggan" class="block text-sm font-medium text-gray-600 mb-1">3. Jumlah Rata-Rata Pelanggan/Bulan</label>
+                            <input type="number" id="pelanggan" name="pelanggan" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="50">
+                        </div>
+                        <div>
+                            <label for="aset" class="block text-sm font-medium text-gray-600 mb-1">4. Aset usaha yang sudah dimiliki</label>
+                            <textarea id="aset" name="aset" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></textarea>
+                        </div>
+                        <div>
+                            <label for="tantangan" class="block text-sm font-medium text-gray-600 mb-1">5. Tantangan/Kendala Utama Saat Ini</label>
+                            <textarea id="tantangan" name="tantangan" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></textarea>
+                        </div>
+                        <h4 class="text-md font-semibold text-gray-800 pt-4 mt-6 border-t">A.2 Perencanaan Dakwah</h4>
+                        <div>
+                            <label for="bentukDakwah" class="block text-sm font-medium text-gray-600 mb-1">1. Bentuk Aktivitas Dakwah Utama</label>
+                            <select id="bentukDakwah" name="bentukDakwah" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"><option value="Majlis Taklim">Majlis Taklim</option><option value="Khutbah">Khutbah</option><option value="Konten Online">Konten Online</option><option value="Lainnya">Lainnya</option></select>
+                            <input type="text" id="bentukDakwahLainnya" name="bentukDakwahLainnya" class="hidden mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="Sebutkan bentuk lainnya">
+                        </div>
+                        <div>
+                            <label for="frekuensiDakwah" class="block text-sm font-medium text-gray-600 mb-1">2. Frekuensi Dakwah/Bulan (kali)</label>
+                            <input type="number" id="frekuensiDakwah" name="frekuensiDakwah" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="4">
+                        </div>
+                        <div>
+                            <label for="jumlahJamaah" class="block text-sm font-medium text-gray-600 mb-1">3. Rata-rata Jumlah Jamaah/Audiens</label>
+                            <input type="number" id="jumlahJamaah" name="jumlahJamaah" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="100">
+                        </div>
+                        <div>
+                            <label for="materiZakat" class="block text-sm font-medium text-gray-600 mb-1">4. Sudah Pernah Menyisipkan Materi Zakat?</label>
+                            <select id="materiZakat" name="materiZakat" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"><option value="Sudah">Sudah</option><option value="Belum">Belum</option></select>
+                        </div>
+                        <div class="pt-4"><label for="foto_baseline" class="block text-sm font-medium text-gray-600 mb-1">Upload Foto (Opsional, max 25MB)</label><input type="file" name="foto_baseline" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" accept="image/*"><img id="preview_foto_baseline" class="hidden mt-2 w-full max-w-xs rounded-lg shadow-sm" src="#" alt="Preview Foto"></div>
+                    </div>
+
+                    <!-- Form Evaluasi BMC -->
+                    <div id="evaluasi-bmc-form-fields" class="hidden mt-6 pt-4 border-t space-y-4">
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-12 gap-2 text-xs font-semibold text-gray-600"><div class="col-span-3">Elemen BMC</div><div class="col-span-4">Deskripsi/Rencana Awal Peserta</div><div class="col-span-1 text-center">Skor (1-5)</div><div class="col-span-4">Catatan dan Rekomendasi</div></div>
+                             <div id="bmc-form-container" class="space-y-2"></div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t text-right font-semibold">Rata-rata Skor: <span id="bmc-average-score" class="text-blue-600">0.00</span></div>
+                         <div class="pt-4"><label for="foto_evaluasi_bmc" class="block text-sm font-medium text-gray-600 mb-1">Upload Foto (Opsional, max 25MB)</label><input type="file" name="foto_evaluasi_bmc" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" accept="image/*"><img id="preview_foto_evaluasi_bmc" class="hidden mt-2 w-full max-w-xs rounded-lg shadow-sm" src="#" alt="Preview Foto"></div>
+                    </div>
+                    
+                    <!-- Form Midline -->
+                    <div id="midline-form-fields" class="hidden mt-6 pt-4 border-t space-y-4">
+                        <h4 class="text-md font-semibold text-gray-800">C.1 Progress Wirausaha</h4>
+                        <div>
+                            <label for="omzetMidline" class="block text-sm font-medium text-gray-600 mb-1">1. Omzet Rata-rata/Bulan (saat ini)</label>
+                            <div class="relative"><span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span><input type="number" id="omzetMidline" name="omzetMidline" class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg" placeholder="7000000"></div>
+                        </div>
+                        <div>
+                            <label for="keteranganOmzet" class="block text-sm font-medium text-gray-600 mb-1">2. Keterangan Omzet</label>
+                            <select id="keteranganOmzet" name="keteranganOmzet" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"><option value="Naik">Naik</option><option value="Turun">Turun</option><option value="Tetap">Tetap</option></select>
+                        </div>
+                        <div>
+                            <label for="pelangganMidline" class="block text-sm font-medium text-gray-600 mb-1">3. Jumlah Pelanggan Rata-rata/Bulan (saat ini)</label>
+                            <input type="number" id="pelangganMidline" name="pelangganMidline" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="75">
+                        </div>
+                        <div>
+                            <label for="keteranganPelanggan" class="block text-sm font-medium text-gray-600 mb-1">4. Keterangan Jumlah Pelanggan</label>
+                            <select id="keteranganPelanggan" name="keteranganPelanggan" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"><option value="Naik">Naik</option><option value="Turun">Turun</option><option value="Tetap">Tetap</option></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">5. Realisasi Penggunaan Modal Stimulan</label>
+                            <div id="realisasi-container" class="space-y-2 mt-1 border p-2 rounded-md"></div>
+                             <button type="button" id="add-realisasi-btn" class="text-sm mt-2 text-blue-600 hover:text-blue-800">+ Tambah Realisasi</button>
+                             <div class="mt-2 text-right font-semibold text-gray-700"><span>Total: </span><span id="total-realisasi">Rp 0</span></div>
+                        </div>
+                         <div>
+                            <label for="kendalaBaru" class="block text-sm font-medium text-gray-600 mb-1">6. Kendala Baru Yang Dihadapi</label>
+                            <textarea id="kendalaBaru" name="kendalaBaru" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></textarea>
+                        </div>
+                        <h4 class="text-md font-semibold text-gray-800 pt-4 mt-6 border-t">C.2 Progress Dakwah Zakat</h4>
+                        <div>
+                            <label for="implementasiZakat" class="block text-sm font-medium text-gray-600 mb-1">1. Implementasi Materi Dakwah Zakat</label>
+                            <select id="implementasiZakat" name="implementasiZakat" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"><option value="Sudah Rutin">Sudah Rutin</option><option value="Kadang-Kadang">Kadang-Kadang</option><option value="Belum">Belum</option></select>
+                        </div>
+                        <div>
+                            <label for="jumlahMuzaki" class="block text-sm font-medium text-gray-600 mb-1">2. Jumlah Muzaki/Munfik yang Berhasil Dihimpun</label>
+                            <input type="number" id="jumlahMuzaki" name="jumlahMuzaki" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="10">
+                        </div>
+                        <div>
+                            <label for="frekuensiZakat" class="block text-sm font-medium text-gray-600 mb-1">3. Frekuensi Dakwah Tentang Zakat/Bulan (kali)</label>
+                            <input type="number" id="frekuensiZakat" name="frekuensiZakat" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="2">
+                        </div>
+                        <div class="pt-4"><label for="foto_midline" class="block text-sm font-medium text-gray-600 mb-1">Upload Foto (Opsional, max 25MB)</label><input type="file" name="foto_midline" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" accept="image/*"><img id="preview_foto_midline" class="hidden mt-2 w-full max-w-xs rounded-lg shadow-sm" src="#" alt="Preview Foto"></div>
+                    </div>
+                    
+                    <!-- Form Endline -->
+                    <div id="endline-form-fields" class="hidden mt-6 pt-4 border-t space-y-4">
+                        <h4 class="text-md font-semibold text-gray-800">D.1 Hasil Akhir Wirausaha</h4>
+                        <div>
+                            <label for="omzetEndline" class="block text-sm font-medium text-gray-600 mb-1">1. Omzet Rata-rata/Bulan (akhir program)</label>
+                            <div class="relative"><span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span><input type="number" id="omzetEndline" name="omzetEndline" class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg" placeholder="10000000"></div>
+                        </div>
+                        <div>
+                            <label for="peningkatanOmzet" class="block text-sm font-medium text-gray-600 mb-1">2. Total Peningkatan Omzet (dibanding Baseline)</label>
+                            <div class="relative"><input type="number" id="peningkatanOmzet" name="peningkatanOmzet" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="50"><span class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500">%</span></div>
+                        </div>
+                        <div>
+                            <label for="inovasi" class="block text-sm font-medium text-gray-600 mb-1">3. Inovasi/Pengembangan Baru yang Dilakukan</label>
+                            <textarea id="inovasi" name="inovasi" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></textarea>
+                        </div>
+                        <div>
+                            <label for="kesiapanShowcase" class="block text-sm font-medium text-gray-600 mb-1">4. Kesiapan untuk Showcase Usaha</label>
+                            <select id="kesiapanShowcase" name="kesiapanShowcase" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"><option value="Siap">Siap</option><option value="Belum Siap">Belum Siap</option></select>
+                        </div>
+                        <h4 class="text-md font-semibold text-gray-800 pt-4 mt-6 border-t">D.2 Dampak Dakwah & Pemberdayaan</h4>
+                        <div>
+                            <label for="akumulasiMuzaki" class="block text-sm font-medium text-gray-600 mb-1">1. Total Akumulasi Muzaki/Munfik Baru</label>
+                            <input type="number" id="akumulasiMuzaki" name="akumulasiMuzaki" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="25">
+                        </div>
+                        <div>
+                            <label for="keterlibatanBMT" class="block text-sm font-medium text-gray-600 mb-1">2. Keterlibatan dalam Rencana Usaha Berjamaah (BMT)</label>
+                            <select id="keterlibatanBMT" name="keterlibatanBMT" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"><option value="Sangat Berminat">Sangat Berminat</option><option value="Berminat">Berminat</option><option value="Tidak Berminat">Tidak Berminat</option></select>
+                        </div>
+                        <div>
+                            <label for="testimoni" class="block text-sm font-medium text-gray-600 mb-1">3. Testimoni/Manfaat Program yang Dirasakan</label>
+                            <textarea id="testimoni" name="testimoni" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></textarea>
+                        </div>
+                        <div>
+                            <label for="catatanRekomendasi" class="block text-sm font-medium text-gray-600 mb-1">4. Catatan Umum & Rekomendasi Tindak Lanjut</label>
+                            <textarea id="catatanRekomendasi" name="catatanRekomendasi" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></textarea>
+                        </div>
+                        <div class="pt-4"><label for="foto_endline" class="block text-sm font-medium text-gray-600 mb-1">Upload Foto (Opsional, max 25MB)</label><input type="file" name="foto_endline" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" accept="image/*"><img id="preview_foto_endline" class="hidden mt-2 w-full max-w-xs rounded-lg shadow-sm" src="#" alt="Preview Foto"></div>
+                    </div>
+                </div>
+                <div class="items-center px-4 py-3 bg-gray-50 rounded-b-md flex space-x-2">
+                     <button id="cancel-monev-btn" type="button" class="px-4 py-2 bg-gray-200 text-gray-900 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300">Batal</button>
+                    <button id="save-monev-btn" type="submit" class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">Simpan Tahap</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal Pilihan Export Word -->
+    <div id="word-export-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 h-full w-full hidden items-center justify-center z-50">
+        <div class="relative mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Pilih Laporan untuk di-Export</h3>
+                <div class="mt-4 px-7 py-3 space-y-2">
+                    <select id="word-report-type" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                        <option value="Baseline">Laporan Baseline</option>
+                        <option value="Evaluasi BMC">Laporan Evaluasi BMC</option>
+                        <option value="Midline">Laporan Midline</option>
+                        <option value="Endline">Laporan Endline</option>
+                        <option value="Laporan Akhir">Laporan Akhir (Semua Tahap)</option>
+                    </select>
+                </div>
+                <div class="items-center px-4 py-3 space-x-2 flex">
+                    <button id="cancel-word-btn" class="flex-1 px-4 py-2 bg-gray-200 text-gray-900 text-base font-medium rounded-md shadow-sm hover:bg-gray-300">Batal</button>
+                    <button id="generate-word-btn" class="flex-1 px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md shadow-sm hover:bg-blue-700">Generate Word</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, getDocs, writeBatch, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+        // --- FIREBASE CONFIGURATION ---
+        // These variables are placeholders and will be provided by the environment.
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "AIza...", authDomain: "...", projectId: "...", ...{}};
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // --- FIREBASE INITIALIZATION ---
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        const pesertaCollectionRef = collection(db, `artifacts/${appId}/public/data/peserta`);
+        
+        // General Elements
+        const form = document.getElementById('monev-form');
+        const tableBody = document.getElementById('data-table-body');
+        const exportCSVButton = document.getElementById('export-csv');
+        const exportWordTemplateBtn = document.getElementById('export-word-template');
+        const clearAllDataButton = document.getElementById('clear-all-data');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        
+        // Toast & Modals
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        const deleteModal = document.getElementById('delete-modal');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+        const monevLanjutanModal = document.getElementById('monev-lanjutan-modal');
+        const monevLanjutanForm = document.getElementById('monev-lanjutan-form');
+        const cancelMonevBtn = document.getElementById('cancel-monev-btn');
+        const modalTitle = document.getElementById('modal-title');
+        const modalNamaDai = document.getElementById('modal-nama-dai');
+        const modalTahapMonev = document.getElementById('modal-tahap-monev');
+        const wordExportModal = document.getElementById('word-export-modal');
+        const generateWordBtn = document.getElementById('generate-word-btn');
+        const cancelWordBtn = document.getElementById('cancel-word-btn');
+        const wordReportType = document.getElementById('word-report-type');
+
+        // Form Sections
+        const allFormFields = {
+            'Baseline': document.getElementById('baseline-form-fields'),
+            'Evaluasi BMC': document.getElementById('evaluasi-bmc-form-fields'),
+            'Midline': document.getElementById('midline-form-fields'),
+            'Endline': document.getElementById('endline-form-fields')
+        };
+        
+        // Specific Form Elements
+        const bentukDakwahSelect = document.getElementById('bentukDakwah');
+        const bentukDakwahLainnyaInput = document.getElementById('bentukDakwahLainnya');
+        const addRealisasiBtn = document.getElementById('add-realisasi-btn');
+        const realisasiContainer = document.getElementById('realisasi-container');
+        const totalRealisasiSpan = document.getElementById('total-realisasi');
+        const bmcFormContainer = document.getElementById('bmc-form-container');
+        const bmcAverageScoreSpan = document.getElementById('bmc-average-score');
+
+        // State
+        let currentEditingId = null;
+        let currentEditingTahap = null;
+        let currentWordExportId = null;
+        let dataMonev = []; // This will be populated by Firebase
+        
+        const TAHAPAN_MONEV = ['Baseline', 'Evaluasi BMC', 'Midline', 'Endline'];
+
+        const bmcElements = [
+            { id: 'customerSegments', elemen: 'Customer Segments (Target Pelanggan)', deskripsi: 'Siapa target pasar yang akan disasar?' },
+            { id: 'valueProposition', elemen: 'Value Proposition (Nilai/Keunggulan Produk)', deskripsi: 'Apa keunikan produk/jasa yang ditawarkan?' },
+            { id: 'channels', elemen: 'Channels (Saluran Pemasaran/Distribusi)', deskripsi: 'Bagaimana produk bisa sampai ke pelanggan?' },
+            { id: 'customerRelationship', elemen: 'Customer Relationship (Hubungan Pelanggan)', deskripsi: 'Bagaimana cara berinteraksi & menjaga pelanggan?' },
+            { id: 'revenueStreams', elemen: 'Revenue Streams (Sumber Pendapatan)', deskripsi: 'Dari mana saja usaha ini menghasilkan uang?' },
+            { id: 'keyActivities', elemen: 'Key Activities (Aktivitas Kunci)', deskripsi: 'Apa kegiatan utama agar bisnis berjalan?' },
+            { id: 'keyResources', elemen: 'Key Resources (Sumber Daya Utama)', deskripsi: 'Apa saja aset penting yang dibutuhkan?' },
+            { id: 'keyPartnerships', elemen: 'Key Partnerships (Mitra Kunci)', deskripsi: 'Siapa pihak yang bisa diajak kerja sama?' },
+            { id: 'costStructure', elemen: 'Cost Structure (Struktur Biaya)', deskripsi: 'Apa saja biaya terbesar yang dikeluarkan?' }
+        ];
+
+        const initBmcForm = () => {
+            bmcFormContainer.innerHTML = '';
+            bmcElements.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-12 gap-2 items-center border-t py-2';
+                row.innerHTML = `<div class="col-span-3 text-sm font-medium text-gray-700">${item.elemen}</div><div class="col-span-4 text-xs text-gray-500">${item.deskripsi}</div><div class="col-span-1"><input type="number" name="skor_${item.id}" min="1" max="5" class="w-full text-center px-1 py-1 border border-gray-300 rounded-md bmc-skor-input"></div><div class="col-span-4"><textarea name="catatan_${item.id}" rows="2" class="w-full text-xs px-2 py-1 border border-gray-300 rounded-md"></textarea></div>`;
+                bmcFormContainer.appendChild(row);
+            });
+        };
+
+        const calculateBmcAverage = () => {
+            const skorInputs = bmcFormContainer.querySelectorAll('.bmc-skor-input');
+            let totalSkor = 0, count = 0;
+            skorInputs.forEach(input => {
+                const value = parseFloat(input.value);
+                if (!isNaN(value) && value >= 1 && value <= 5) {
+                    totalSkor += value;
+                    count++;
+                }
+            });
+            const average = count > 0 ? totalSkor / count : 0;
+            bmcAverageScoreSpan.textContent = average.toFixed(2);
+        };
+        bmcFormContainer.addEventListener('input', calculateBmcAverage);
+
+        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka || 0);
+
+        const showToast = (message, isSuccess = true) => {
+            toastMessage.textContent = message;
+            toast.className = `fixed top-5 right-5 text-white py-2 px-4 rounded-lg shadow-md transition-transform transform translate-x-0 z-50 ${isSuccess ? 'bg-green-500' : 'bg-red-500'}`;
+            setTimeout(() => { toast.style.transform = 'translateX(120%)'; }, 3000);
+        };
+
+        const renderTable = () => {
+            tableBody.innerHTML = '';
+            if (dataMonev.length === 0) {
+                tableBody.innerHTML = `<tr id="no-data-row"><td colspan="6" class="px-4 py-4 text-center text-gray-500">Belum ada data yang disimpan.</td></tr>`;
+            } else {
+                dataMonev.forEach((data, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
+                    const monitoringContent = data.monitoring.map(m => {
+                        const stage = m.tahap;
+                         const colorClass = stage === 'Baseline' ? 'bg-blue-100 text-blue-800' : stage === 'Evaluasi BMC' ? 'bg-purple-100 text-purple-800' : stage === 'Midline'  ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800';
+                        const editButton = `<button class="ml-2 text-xs text-green-700 hover:underline edit-monev-btn" data-id="${data.id}" data-tahap="${stage}">(Edit)</button>`;
+                        return `<div class="flex items-center"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${colorClass}">${stage}</span>${editButton}</div>`;
+                    }).join(' ');
+                    
+                    row.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${index + 1}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">${data.namaDai}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">${data.tanggalMonev}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">${data.namaUsaha}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600"><div class="flex flex-col flex-wrap gap-1">${monitoringContent || 'Belum ada'}</div></td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium space-x-2">
+                            <button class="text-blue-600 hover:text-blue-900 tambah-monev-btn" data-id="${data.id}">+ Monev</button>
+                            <button class="text-indigo-600 hover:text-indigo-900 export-word-btn" data-id="${data.id}">Export Word</button>
+                            <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${data.id}">Hapus</button>
+                        </td>`;
+                    tableBody.appendChild(row);
+                });
+            }
+        };
+        
+        const clearForm = () => {
+            form.reset();
+            document.getElementById('tanggalMonev').valueAsDate = new Date();
+        };
+
+        const cleanupModal = () => {
+            monevLanjutanModal.classList.add('hidden');
+            monevLanjutanModal.classList.remove('flex');
+            currentEditingId = null;
+            currentEditingTahap = null;
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newData = {
+                namaDai: form.namaDai.value.trim(),
+                tanggalMonev: form.tanggalMonev.value,
+                namaUsaha: form.namaUsaha.value.trim(),
+                jenisUsaha: form.jenisUsaha.value.trim(),
+                namaPendamping: form.namaPendamping.value.trim(),
+                monitoring: []
+            };
+            try {
+                await addDoc(pesertaCollectionRef, newData);
+                clearForm();
+                showToast('Data peserta berhasil disimpan!');
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                showToast('Gagal menyimpan data.', false);
+            }
+        });
+        
+        document.getElementById('clear-button').addEventListener('click', clearForm);
+
+        tableBody.addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            if (!button) return;
+            const dataId = button.getAttribute('data-id');
+
+            if (button.classList.contains('delete-btn')) {
+                currentEditingId = dataId; // To be used by confirm delete
+                deleteModal.querySelector('h3').textContent = 'Hapus Data Peserta?';
+                deleteModal.querySelector('#confirm-delete-btn').textContent = 'Ya, Hapus Peserta';
+                deleteModal.classList.remove('hidden');
+                deleteModal.classList.add('flex');
+            } else if (button.classList.contains('tambah-monev-btn')) {
+                const data = dataMonev.find(d => d.id === dataId);
+                if (!data) return;
+
+                const completedStages = new Set(data.monitoring.map(m => m.tahap));
+                let nextStage = '';
+                for(const stage of TAHAPAN_MONEV) {
+                    if(!completedStages.has(stage)) {
+                        nextStage = stage;
+                        break;
+                    }
+                }
+
+                if (!nextStage) {
+                    showToast('Semua tahap monev sudah selesai.', false);
+                    return;
+                }
+                
+                currentEditingId = dataId;
+                currentEditingTahap = null;
+                
+                monevLanjutanForm.reset();
+                modalTitle.textContent = 'Tambah Tahap Monev';
+                modalTahapMonev.disabled = false;
+                Object.values(allFormFields).forEach(f => f.classList.add('hidden'));
+                
+                modalTahapMonev.innerHTML = `<option value="${nextStage}">${nextStage}</option>`;
+                modalTahapMonev.value = nextStage;
+                modalTahapMonev.dispatchEvent(new Event('change'));
+                
+                realisasiContainer.innerHTML = '';
+                updateTotalRealisasi();
+                calculateBmcAverage();
+                
+                modalNamaDai.textContent = data.namaDai;
+                document.getElementById('modal-tanggal-monev').valueAsDate = new Date();
+                monevLanjutanModal.classList.remove('hidden');
+                monevLanjutanModal.classList.add('flex');
+
+            } else if (button.classList.contains('edit-monev-btn')) {
+                currentEditingId = dataId;
+                currentEditingTahap = button.getAttribute('data-tahap');
+                const data = dataMonev.find(d => d.id === currentEditingId);
+                const monevData = data?.monitoring.find(m => m.tahap === currentEditingTahap);
+
+                if (monevData) {
+                    monevLanjutanForm.reset();
+                    Object.values(allFormFields).forEach(f => f.classList.add('hidden'));
+                    realisasiContainer.innerHTML = '';
+                    
+                    modalTitle.textContent = 'Edit Tahap Monev';
+                    monevLanjutanForm['modal-tanggal-monev'].value = monevData.tanggal;
+                    modalTahapMonev.innerHTML = `<option value="${monevData.tahap}">${monevData.tahap}</option>`;
+                    modalTahapMonev.value = monevData.tahap;
+                    modalTahapMonev.disabled = true;
+                    modalNamaDai.textContent = data.namaDai;
+                    
+                    const formSection = allFormFields[monevData.tahap];
+                    if(formSection) formSection.classList.remove('hidden');
+
+                    Object.keys(monevData).forEach(key => {
+                        const el = monevLanjutanForm.elements[key];
+                        if(el && typeof monevData[key] !== 'object') el.value = monevData[key];
+                    });
+                    
+                    // Handle specific cases
+                    if (monevData.tahap === 'Baseline') {
+                        bentukDakwahSelect.dispatchEvent(new Event('change'));
+                         if(monevData.foto) document.getElementById('preview_foto_baseline').src = monevData.foto;
+                    } else if (monevData.tahap === 'Evaluasi BMC') {
+                        if(Array.isArray(monevData.evaluasiBMC)) {
+                            monevData.evaluasiBMC.forEach(item => {
+                                monevLanjutanForm.elements[`skor_${item.id}`].value = item.skor;
+                                monevLanjutanForm.elements[`catatan_${item.id}`].value = item.catatan;
+                            });
+                        }
+                        calculateBmcAverage();
+                        if(monevData.foto) document.getElementById('preview_foto_evaluasi_bmc').src = monevData.foto;
+                    } else if (monevData.tahap === 'Midline') {
+                        if (Array.isArray(monevData.realisasi)) {
+                            monevData.realisasi.forEach(item => addRealisasiRow(item.deskripsi, item.nominal));
+                        }
+                         if(monevData.foto) document.getElementById('preview_foto_midline').src = monevData.foto;
+                    } else if (monevData.tahap === 'Endline') {
+                        if(monevData.foto) document.getElementById('preview_foto_endline').src = monevData.foto;
+                    }
+                    
+                    monevLanjutanModal.classList.remove('hidden');
+                    monevLanjutanModal.classList.add('flex');
+                }
+            } else if (button.classList.contains('export-word-btn')) {
+                currentWordExportId = dataId;
+                wordExportModal.classList.remove('hidden');
+                wordExportModal.classList.add('flex');
+            }
+        });
+
+        modalTahapMonev.addEventListener('change', () => {
+            Object.values(allFormFields).forEach(f => f.classList.add('hidden'));
+            const selectedValue = modalTahapMonev.value;
+            if (allFormFields[selectedValue]) {
+                allFormFields[selectedValue].classList.remove('hidden');
+            }
+        });
+        
+        bentukDakwahSelect.addEventListener('change', () => {
+            bentukDakwahLainnyaInput.classList.toggle('hidden', bentukDakwahSelect.value !== 'Lainnya');
+        });
+        
+        // Image Upload Handling
+        async function handleImageUpload(stage) {
+            const input = monevLanjutanForm.elements[`foto_${stage}`];
+            const file = input.files[0];
+            if (!file) return null;
+            if (file.size > 25 * 1024 * 1024) {
+                showToast('Ukuran file terlalu besar! Maksimal 25 MB.', false);
+                input.value = '';
+                return 'error';
+            }
+            
+            const storageRef = ref(storage, `images/${currentEditingId}/${stage}-${Date.now()}`);
+            try {
+                const snapshot = await uploadBytes(storageRef, file);
+                const downloadURL = await getDownloadURL(snapshot.ref);
+                return downloadURL;
+            } catch (error) {
+                console.error("Upload failed", error);
+                showToast("Gagal mengunggah foto.", false);
+                return 'error';
+            }
+        }
+
+        ['baseline', 'evaluasi_bmc', 'midline', 'endline'].forEach(stage => {
+            const input = monevLanjutanForm.elements[`foto_${stage}`];
+            const preview = document.getElementById(`preview_foto_${stage}`);
+            input.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        preview.src = event.target.result;
+                        preview.classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        monevLanjutanForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loadingOverlay.classList.remove('hidden');
+
+            const participantDocRef = doc(db, `artifacts/${appId}/public/data/peserta`, currentEditingId);
+            const participantData = dataMonev.find(d => d.id === currentEditingId);
+
+            const tahap = currentEditingTahap || modalTahapMonev.value;
+            const tanggal = monevLanjutanForm['modal-tanggal-monev'].value;
+            
+            let monitoringData = { tahap, tanggal };
+
+            const imageUrl = await handleImageUpload(tahap.toLowerCase().replace(' ', '_'));
+            if (imageUrl === 'error') {
+                loadingOverlay.classList.add('hidden');
+                return;
+            }
+            if (imageUrl) {
+                monitoringData.foto = imageUrl;
+            } else if (currentEditingTahap) {
+                const existingMonev = participantData.monitoring.find(m => m.tahap === currentEditingTahap);
+                if (existingMonev && existingMonev.foto) {
+                    monitoringData.foto = existingMonev.foto;
+                }
+            }
+
+
+            if (tahap === 'Baseline') {
+                const fields = ['statusUsaha', 'omzet', 'pelanggan', 'aset', 'tantangan', 'bentukDakwah', 'bentukDakwahLainnya', 'frekuensiDakwah', 'jumlahJamaah', 'materiZakat'];
+                fields.forEach(f => monitoringData[f] = monevLanjutanForm.elements[f].value);
+            } else if (tahap === 'Evaluasi BMC') {
+                monitoringData.evaluasiBMC = bmcElements.map(item => ({ id: item.id, elemen: item.elemen, skor: monevLanjutanForm.elements[`skor_${item.id}`].value || 0, catatan: monevLanjutanForm.elements[`catatan_${item.id}`].value }));
+                monitoringData.rataRataSkor = parseFloat(bmcAverageScoreSpan.textContent);
+            } else if (tahap === 'Midline') {
+                const fields = ['omzetMidline', 'keteranganOmzet', 'pelangganMidline', 'keteranganPelanggan', 'kendalaBaru', 'implementasiZakat', 'jumlahMuzaki', 'frekuensiZakat'];
+                fields.forEach(f => monitoringData[f] = monevLanjutanForm.elements[f].value);
+                monitoringData.realisasi = Array.from(realisasiContainer.querySelectorAll('.realisasi-row')).map(row => ({ deskripsi: row.querySelector('.realisasi-deskripsi').value, nominal: row.querySelector('.realisasi-nominal').value }));
+                monitoringData.totalRealisasi = monitoringData.realisasi.reduce((sum, item) => sum + (parseFloat(item.nominal) || 0), 0);
+            } else if (tahap === 'Endline') {
+                 const fields = ['omzetEndline', 'peningkatanOmzet', 'inovasi', 'kesiapanShowcase', 'akumulasiMuzaki', 'keterlibatanBMT', 'testimoni', 'catatanRekomendasi'];
+                fields.forEach(f => monitoringData[f] = monevLanjutanForm.elements[f].value);
+            }
+
+            let newMonitoringArray = [...participantData.monitoring];
+            let message = '';
+            if(currentEditingTahap) {
+                const index = newMonitoringArray.findIndex(m => m.tahap === currentEditingTahap);
+                if (index > -1) newMonitoringArray[index] = monitoringData;
+                message = 'Data berhasil diperbarui!';
+            } else {
+                newMonitoringArray.push(monitoringData);
+                message = `Tahap ${tahap} berhasil ditambahkan!`;
+            }
+            newMonitoringArray.sort((a, b) => TAHAPAN_MONEV.indexOf(a.tahap) - TAHAPAN_MONEV.indexOf(b.tahap));
+
+            try {
+                await updateDoc(participantDocRef, { monitoring: newMonitoringArray });
+                cleanupModal();
+                showToast(message);
+            } catch (error) {
+                console.error("Error updating document: ", error);
+                showToast('Gagal memperbarui data.', false);
+            } finally {
+                loadingOverlay.classList.add('hidden');
+            }
+        });
+
+        const updateTotalRealisasi = () => {
+            const total = Array.from(realisasiContainer.querySelectorAll('.realisasi-nominal')).reduce((sum, input) => sum + (parseFloat(input.value) || 0), 0);
+            totalRealisasiSpan.textContent = formatRupiah(total);
+        };
+
+        const addRealisasiRow = (deskripsi = '', nominal = '') => {
+            const row = document.createElement('div');
+            row.className = 'realisasi-row flex items-center space-x-2';
+            row.innerHTML = `<input type="text" value="${deskripsi}" class="realisasi-deskripsi w-2/3 px-2 py-1 border border-gray-300 rounded-md" placeholder="Deskripsi"><input type="number" value="${nominal}" class="realisasi-nominal w-1/3 px-2 py-1 border border-gray-300 rounded-md" placeholder="Nominal"><button type="button" class="remove-realisasi-btn text-red-500 hover:text-red-700">&times;</button>`;
+            realisasiContainer.appendChild(row);
+            updateTotalRealisasi();
+        };
+
+        addRealisasiBtn.addEventListener('click', () => addRealisasiRow());
+        realisasiContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-realisasi-btn')) {
+                e.target.parentElement.remove();
+                updateTotalRealisasi();
+            }
+        });
+        realisasiContainer.addEventListener('input', (e) => {
+            if (e.target.classList.contains('realisasi-nominal')) {
+                updateTotalRealisasi();
+            }
+        });
+
+        cancelMonevBtn.addEventListener('click', cleanupModal);
+        
+        // Word Export Logic
+        cancelWordBtn.addEventListener('click', () => {
+            wordExportModal.classList.add('hidden');
+            wordExportModal.classList.remove('flex');
+            currentWordExportId = null;
+        });
+
+        generateWordBtn.addEventListener('click', () => {
+            const participant = dataMonev.find(d => d.id === currentWordExportId);
+            if (!participant) {
+                showToast('Data peserta tidak ditemukan.', false);
+                return;
+            }
+
+            const reportType = wordReportType.value;
+            let stagesToReport = [];
+            if (reportType === 'Laporan Akhir') {
+                stagesToReport = TAHAPAN_MONEV.filter(stage => participant.monitoring.some(m => m.tahap === stage));
+            } else {
+                stagesToReport.push(reportType);
+            }
+
+            if(stagesToReport.length === 0 || !participant.monitoring.some(m => m.tahap === stagesToReport[0])) {
+                showToast(`Data untuk ${reportType} belum diisi.`, false);
+                return;
+            }
+            
+            let reportHtml = `
+                <div style="font-family: 'Times New Roman', Times, serif; font-size: 12pt; margin: 1in;">
+                    <h1 style="text-align: center; font-size: 18pt; font-weight: bold; margin-bottom: 8px;">Laporan Monitoring & Evaluasi</h1>
+                    <h2 style="text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 24px;">${participant.namaDai}</h2>
+                    
+                    <div style="border-top: 1px solid #ccc; padding-top: 16px; margin-bottom: 24px;">
+                        <h3 style="font-size: 14pt; font-weight: bold; margin-bottom: 8px;">Data Peserta</h3>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td style="padding: 4px; font-weight: bold; width: 30%;">Tanggal Pendaftaran:</td><td style="padding: 4px;">${participant.tanggalMonev}</td></tr>
+                            <tr><td style="padding: 4px; font-weight: bold;">Nama Usaha:</td><td style="padding: 4px;">${participant.namaUsaha}</td></tr>
+                            <tr><td style="padding: 4px; font-weight: bold;">Jenis Usaha:</td><td style="padding: 4px;">${participant.jenisUsaha}</td></tr>
+                            <tr><td style="padding: 4px; font-weight: bold;">Pendamping/Coach:</td><td style="padding: 4px;">${participant.namaPendamping}</td></tr>
+                        </table>
+                    </div>
+            `;
+
+            stagesToReport.forEach(stage => {
+                const data = participant.monitoring.find(m => m.tahap === stage);
+                if(data) reportHtml += generateWordHtmlForStage(data);
+            });
+
+            reportHtml += `</div>`;
+            
+            const fullHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Laporan Monev</title></head>
+                <body>${reportHtml}</body>
+                </html>`;
+
+            const blob = new Blob(['\ufeff', fullHtml], {
+                type: 'application/msword'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Laporan_${reportType.replace(' ', '_')}_${participant.namaDai.replace(' ', '_')}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            cancelWordBtn.click();
+        });
+        
+        function generateWordHtmlForStage(data) {
+            let html = `<div style="border-top: 1px solid #ccc; padding-top: 16px; margin-bottom: 24px; page-break-before: auto;">
+                            <h3 style="font-size: 16pt; font-weight: bold; margin-bottom: 16px; color: #2563eb;">${data.tahap} (${data.tanggal})</h3>`;
+            
+            const addRow = (label, value) => `<table style="width:100%; border-collapse: collapse; margin-bottom: 8px;"><tr><td style="padding: 4px 0; font-weight: bold; width: 30%; vertical-align: top;">${label}:</td><td style="padding: 4px 0; vertical-align: top;">${value || '-'}</td></tr></table>`;
+            const addPhoto = (photo) => photo && !photo.endsWith('#') ? `<div style="margin-top: 16px;"><p style="font-weight: bold;">Dokumentasi Foto:</p><img src="${photo}" style="max-width: 400px; border: 1px solid #ccc; border-radius: 8px; margin-top: 8px;"></div>` : '';
+
+            if(data.tahap === 'Baseline'){
+                 html += `<h4 style="font-size: 13pt; font-weight: bold; margin-top: 16px; margin-bottom: 8px;">A.1 Perencanaan Wirausaha</h4> ${addRow('Status Usaha', data.statusUsaha)} ${addRow('Omzet Rata-Rata/Bulan', formatRupiah(data.omzet))} ${addRow('Jumlah Pelanggan/Bulan', data.pelanggan)} ${addRow('Aset Usaha', data.aset)} ${addRow('Tantangan/Kendala', data.tantangan)} <h4 style="font-size: 13pt; font-weight: bold; margin-top: 16px; margin-bottom: 8px;">A.2 Perencanaan Dakwah</h4> ${addRow('Bentuk Dakwah Utama', data.bentukDakwah === 'Lainnya' ? data.bentukDakwahLainnya : data.bentukDakwah)} ${addRow('Frekuensi Dakwah/Bulan', `${data.frekuensiDakwah} kali`)} ${addRow('Jumlah Jamaah', data.jumlahJamaah)} ${addRow('Menyisipkan Materi Zakat', data.materiZakat)} ${addPhoto(data.foto)}`;
+            } else if(data.tahap === 'Evaluasi BMC') {
+                html += `<p><strong style="font-size: 12pt;">Rata-Rata Skor:</strong> <span style="font-size: 14pt; font-weight: bold; color: #2563eb;">${data.rataRataSkor}</span></p><br/>`
+                data.evaluasiBMC.forEach(item => {
+                     html += `<div style="margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dotted #ccc;"><p style="font-weight: bold; font-size: 12pt;">${item.elemen}</p>${addRow('Skor', item.skor)}${addRow('Catatan', item.catatan)}</div>`;
+                });
+                 html += addPhoto(data.foto);
+            } else if(data.tahap === 'Midline') {
+                html += `<h4 style="font-size: 13pt; font-weight: bold; margin-top: 16px; margin-bottom: 8px;">C.1 Progress Wirausaha</h4> ${addRow('Omzet Saat Ini/Bulan', formatRupiah(data.omzetMidline))} ${addRow('Keterangan Omzet', data.keteranganOmzet)} ${addRow('Jumlah Pelanggan Saat Ini/Bulan', data.pelangganMidline)} ${addRow('Keterangan Jumlah Pelanggan', data.keteranganPelanggan)} ${addRow('Total Realisasi Modal', formatRupiah(data.totalRealisasi))} ${addRow('Kendala Baru', data.kendalaBaru)} <h4 style="font-size: 13pt; font-weight: bold; margin-top: 16px; margin-bottom: 8px;">C.2 Progress Dakwah Zakat</h4> ${addRow('Implementasi Dakwah Zakat', data.implementasiZakat)} ${addRow('Jumlah Muzaki/Munfik Dihimpun', data.jumlahMuzaki)} ${addRow('Frekuensi Dakwah Zakat/Bulan', `${data.frekuensiZakat} kali`)} ${addPhoto(data.foto)}`;
+            } else if (data.tahap === 'Endline') {
+                html += `<h4 style="font-size: 13pt; font-weight: bold; margin-top: 16px; margin-bottom: 8px;">D.1 Hasil Akhir Wirausaha</h4> ${addRow('Omzet Akhir/Bulan', formatRupiah(data.omzetEndline))} ${addRow('Total Peningkatan Omzet', `${data.peningkatanOmzet} %`)} ${addRow('Inovasi/Pengembangan Baru', data.inovasi)} ${addRow('Kesiapan Showcase', data.kesiapanShowcase)} <h4 style="font-size: 13pt; font-weight: bold; margin-top: 16px; margin-bottom: 8px;">D.2 Dampak Dakwah & Pemberdayaan</h4> ${addRow('Total Akumulasi Muzaki/Munfik Baru', data.akumulasiMuzaki)} ${addRow('Keterlibatan dalam Rencana BMT', data.keterlibatanBMT)} ${addRow('Testimoni/Manfaat Program', data.testimoni)} ${addRow('Catatan & Rekomendasi', data.catatanRekomendasi)} ${addPhoto(data.foto)}`;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+        
+        // Blank Word Template
+        function generateBlankWordTemplateHtml() {
+            const signatureBlock = `<table style="width: 100%; margin-top: 80px; border-collapse: collapse; page-break-inside: avoid;"><tr><td style="width: 50%; text-align: center; padding: 10px;">Pendamping/Coach</td><td style="width: 50%; text-align: center; padding: 10px;">Peserta Da'i</td></tr><tr><td style="height: 80px;"></td><td style="height: 80px;"></td></tr><tr><td style="text-align: center; padding: 10px;">(_________________________)</td><td style="text-align: center; padding: 10px;">(_________________________)</td></tr></table>`;
+            const addQuestion = (label, lines = 1) => {
+                let lineHtml = '';
+                for (let i = 0; i < lines; i++) {
+                    lineHtml += '<p style="border-bottom: 1px solid #000; height: 20px; margin: 5px 0;"></p>';
+                }
+                return `<div style="margin-bottom: 16px;"><p><strong>${label}</strong></p>${lineHtml}</div>`;
+            };
+            const addCheckbox = (label, options) => {
+                let optionsHtml = options.map(opt => `( ) ${opt}`).join('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;');
+                return `<div style="margin-bottom: 16px;"><p><strong>${label}:</strong> &nbsp;&nbsp; ${optionsHtml}</p></div>`;
+            }
+
+            let content = `<div style="font-family: 'Times New Roman', Times, serif; font-size: 12pt; margin: 1in;"><h1 style="text-align: center; font-size: 16pt; font-weight: bold; text-transform: uppercase;">Formulir Monitoring & Evaluasi</h1><br/><br/><table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;"><tr><td style="padding: 5px 0; font-weight: bold; width: 30%;">Nama Da'i Peserta</td><td style="padding: 5px 0;">: ....................................................................</td></tr><tr><td style="padding: 5px 0; font-weight: bold; width: 30%;">Nama Usaha</td><td style="padding: 5px 0;">: ....................................................................</td></tr><tr><td style="padding: 5px 0; font-weight: bold; width: 30%;">Pendamping/Coach</td><td style="padding: 5px 0;">: ....................................................................</td></tr></table>
+                <div style="page-break-after: always;"><h2 style="font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 20px;">Formulir Baseline</h2><p style="margin-bottom: 20px;"><strong>Tanggal Monev:</strong> .............................................</p><h3 style="font-size: 13pt; font-weight: bold; margin-bottom: 10px;">A.1 Perencanaan Wirausaha</h3>${addCheckbox('1. Status Usaha Saat Ini', ['Belum Mulai', 'Rintisan (< 1 tahun)', 'Berkembang (> 1 tahun)'])} ${addQuestion('2. Omzet Rata-Rata/Bulan (3 bulan terakhir)')} ${addQuestion('3. Jumlah Rata-Rata Pelanggan/Bulan')} ${addQuestion('4. Aset usaha yang sudah dimiliki', 2)} ${addQuestion('5. Tantangan/Kendala Utama Saat Ini', 2)} <h3 style="font-size: 13pt; font-weight: bold; margin-top: 30px; margin-bottom: 10px;">A.2 Perencanaan Dakwah</h3> ${addCheckbox('1. Bentuk Aktivitas Dakwah Utama', ['Majlis Taklim', 'Khutbah', 'Konten Online', 'Lainnya'])} ${addQuestion('2. Frekuensi Dakwah/Bulan (kali)')} ${addQuestion('3. Rata-rata Jumlah Jamaah/Audiens')} ${addCheckbox('4. Sudah Pernah Menyisipkan Materi Zakat?', ['Sudah', 'Belum'])} ${signatureBlock}</div>
+                <div style="page-break-after: always;"><h2 style="font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 20px;">Formulir Evaluasi BMC</h2><p style="margin-bottom: 20px;"><strong>Tanggal Monev:</strong> .............................................</p><table border="1" style="width: 100%; border-collapse: collapse; font-size: 11pt;"><tr style="background-color: #f2f2f2; font-weight: bold; text-align: center;"><td style="padding: 8px; width: 25%;">Elemen BMC</td><td style="padding: 8px; width: 35%;">Deskripsi/Rencana Awal Peserta</td><td style="padding: 8px; width: 10%;">Skor (1-5)</td><td style="padding: 8px; width: 30%;">Catatan & Rekomendasi Coach</td></tr> ${bmcElements.map(item => `<tr><td style="padding: 8px;"><strong>${item.elemen}</strong><br/><small>${item.deskripsi}</small></td><td style="padding: 8px; height: 80px;"></td><td style="padding: 8px; height: 80px;"></td><td style="padding: 8px; height: 80px;"></td></tr>`).join('')}</table>${signatureBlock}</div>
+                <div style="page-break-after: always;"><h2 style="font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 20px;">Formulir Midline</h2><p style="margin-bottom: 20px;"><strong>Tanggal Monev:</strong> .............................................</p><h3 style="font-size: 13pt; font-weight: bold; margin-bottom: 10px;">C.1 Progress Wirausaha</h3> ${addQuestion('1. Omzet Rata-rata/Bulan (saat ini)')} ${addCheckbox('2. Keterangan Omzet', ['Naik', 'Turun', 'Tetap'])} ${addQuestion('3. Jumlah Pelanggan Rata-rata/Bulan (saat ini)')} ${addCheckbox('4. Keterangan Jumlah Pelanggan', ['Naik', 'Turun', 'Tetap'])} ${addQuestion('5. Realisasi Penggunaan Modal Stimulan', 3)} ${addQuestion('6. Kendala Baru Yang Dihadapi', 2)} <h3 style="font-size: 13pt; font-weight: bold; margin-top: 30px; margin-bottom: 10px;">C.2 Progress Dakwah Zakat</h3> ${addCheckbox('1. Implementasi Materi Dakwah Zakat', ['Sudah Rutin', 'Kadang-Kadang', 'Belum'])} ${addQuestion('2. Jumlah Muzaki/Munfik yang Berhasil Dihimpun')} ${addQuestion('3. Frekuensi Dakwah Tentang Zakat/Bulan')} ${signatureBlock}</div>
+                <div><h2 style="font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 20px;">Formulir Endline</h2><p style="margin-bottom: 20px;"><strong>Tanggal Monev:</strong> .............................................</p><h3 style="font-size: 13pt; font-weight: bold; margin-bottom: 10px;">D.1 Hasil Akhir Wirausaha</h3> ${addQuestion('1. Omzet Rata-rata/Bulan (akhir program)')} ${addQuestion('2. Total Peningkatan Omzet (dibanding Baseline)')} ${addQuestion('3. Inovasi/Pengembangan Baru yang Dilakukan', 2)} ${addCheckbox('4. Kesiapan untuk Showcase Usaha', ['Siap', 'Belum Siap'])} <h3 style="font-size: 13pt; font-weight: bold; margin-top: 30px; margin-bottom: 10px;">D.2 Dampak Dakwah & Pemberdayaan</h4> ${addQuestion('1. Total Akumulasi Muzaki/Munfik Baru')} ${addCheckbox('2. Keterlibatan dalam Rencana Usaha Berjamaah (BMT)', ['Sangat Berminat', 'Berminat', 'Tidak Berminat'])} ${addQuestion('3. Testimoni/Manfaat Program yang Dirasakan', 3)} ${addQuestion('4. Catatan Umum & Rekomendasi Tindak Lanjut', 3)} ${signatureBlock}</div></div>`;
+            return `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Format Monev</title></head><body>${content}</body></html>`;
+        }
+        exportWordTemplateBtn.addEventListener('click', () => {
+            const htmlContent = generateBlankWordTemplateHtml();
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = 'Format_Monev_Kosong.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Format Word berhasil diunduh!');
+        });
+
+        // CSV Export
+        exportCSVButton.addEventListener('click', () => {
+            if (dataMonev.length === 0) { showToast('Tidak ada data untuk diekspor.', false); return; }
+            const headers = [ "ID", "Nama Dai Peserta", "Tgl Pendaftaran", "Nama Usaha", "Jenis Usaha", "Nama Pendamping", "Baseline Date", "BL - Status Usaha", "BL - Omzet", "BL - Pelanggan", "BL - Aset", "BL - Tantangan", "BL - Bentuk Dakwah", "BL - Frekuensi Dakwah", "BL - Jumlah Jamaah", "BL - Materi Zakat", "Evaluasi BMC Date", "BMC Rata-Rata Skor", "BMC Detail (JSON)", "Midline Date", "ML - Omzet", "ML - Ket Omzet", "ML - Pelanggan", "ML - Ket Pelanggan", "ML - Total Realisasi Modal", "ML - Detail Realisasi Modal (JSON)", "ML - Kendala Baru", "ML - Implementasi Dakwah Zakat", "ML - Jumlah Muzaki", "ML - Frekuensi Dakwah Zakat", "Endline Date", "EL - Omzet Akhir", "EL - Peningkatan Omzet (%)", "EL - Inovasi", "EL - Kesiapan Showcase", "EL - Akumulasi Muzaki", "EL - Keterlibatan BMT", "EL - Testimoni", "EL - Catatan & Rekomendasi" ];
+            const rows = dataMonev.map(d => {
+                const baseline = d.monitoring.find(m => m.tahap === 'Baseline') || {};
+                const bmc = d.monitoring.find(m => m.tahap === 'Evaluasi BMC') || {};
+                const midline = d.monitoring.find(m => m.tahap === 'Midline') || {};
+                const endline = d.monitoring.find(m => m.tahap === 'Endline') || {};
+                const escapeCSV = (str) => `"${(str || '').replace(/"/g, '""')}"`;
+                const blBentukDakwah = baseline.bentukDakwah === 'Lainnya' ? baseline.bentukDakwahLainnya : baseline.bentukDakwah;
+                return [d.id, escapeCSV(d.namaDai), d.tanggalMonev, escapeCSV(d.namaUsaha), escapeCSV(d.jenisUsaha), escapeCSV(d.namaPendamping),
+                    baseline.tanggal||'', baseline.statusUsaha||'', baseline.omzet||'', baseline.pelanggan||'', escapeCSV(baseline.aset), escapeCSV(baseline.tantangan), blBentukDakwah||'', baseline.frekuensiDakwah||'', baseline.jumlahJamaah||'', baseline.materiZakat||'',
+                    bmc.tanggal||'', bmc.rataRataSkor||0, escapeCSV(JSON.stringify(bmc.evaluasiBMC)),
+                    midline.tanggal||'', midline.omzetMidline||'', midline.keteranganOmzet||'', midline.pelangganMidline||'', midline.keteranganPelanggan||'', midline.totalRealisasi||0, escapeCSV(JSON.stringify(midline.realisasi)), escapeCSV(midline.kendalaBaru), midline.implementasiZakat||'', midline.jumlahMuzaki||'', midline.frekuensiZakat||'',
+                    endline.tanggal||'', endline.omzetEndline||'', endline.peningkatanOmzet||'', escapeCSV(endline.inovasi), endline.kesiapanShowcase||'', endline.akumulasiMuzaki||'', endline.keterlibatanBMT||'', escapeCSV(endline.testimoni), escapeCSV(endline.catatanRekomendasi)
+                ].join(',');
+            });
+            let csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n" + rows.join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "data_monev_lengkap.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Data CSV berhasil diunduh!');
+        });
+        
+        cancelDeleteBtn.addEventListener('click', () => {
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        });
+        
+        confirmDeleteBtn.addEventListener('click', async () => {
+            const isDeletingAll = deleteModal.querySelector('h3').textContent.includes('Semua');
+            if (isDeletingAll) {
+                const q = query(pesertaCollectionRef);
+                const querySnapshot = await getDocs(q);
+                const batch = writeBatch(db);
+                querySnapshot.forEach(doc => batch.delete(doc.ref));
+                await batch.commit();
+                showToast('Semua data berhasil dihapus.', false);
+            } else {
+                await deleteDoc(doc(db, `artifacts/${appId}/public/data/peserta`, currentEditingId));
+                showToast('Data peserta berhasil dihapus.', false);
+            }
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        });
+
+        clearAllDataButton.addEventListener('click', () => {
+            if (dataMonev.length === 0) { showToast('Tidak ada data untuk dihapus.', false); return; }
+            deleteModal.querySelector('h3').textContent = 'Hapus Semua Data?';
+            deleteModal.querySelector('#confirm-delete-btn').textContent = 'Ya, Hapus Semua';
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        });
+
+        // Inisialisasi Firebase & Aplikasi
+        async function initialize() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                
+                onSnapshot(pesertaCollectionRef, (snapshot) => {
+                    dataMonev = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    renderTable();
+                    loadingOverlay.classList.add('hidden');
+                });
+
+                initBmcForm();
+                clearForm();
+            } catch (error) {
+                console.error("Firebase initialization error:", error);
+                loadingOverlay.innerHTML = '<p class="text-red-500">Gagal terhubung ke database. Silakan periksa konfigurasi Firebase Anda.</p>';
+            }
+        }
+
+        initialize();
+    </script>
+</body>
+</html>
+
